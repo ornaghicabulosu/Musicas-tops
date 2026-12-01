@@ -1,3 +1,4 @@
+
 import express from "express"
 import cors from "cors"
 import mysql2 from "mysql2"
@@ -16,12 +17,10 @@ const sql = mysql2.createPool({
 })
 
 app.get("/", (request, response) => {
-    const comandoSelect = "SELECT * FROM musicas_luizornaghi"
-
-    sql.query(comandoSelect, (error, data) => {
+    sql.query("SELECT * FROM musicas_luizornaghi", (error, data) => {
         if (error) {
-            console.log(error)
-            return
+            console.error(error)
+            return response.status(500).json({ mensagem: "Erro ao buscar músicas." })
         }
 
         response.json(data)
@@ -31,12 +30,12 @@ app.get("/", (request, response) => {
 app.post("/cadastrar", (request, response) => {
     const { titulo, artista, genero, ano, duracao } = request.body
 
-    const comandoInsert = "INSERT INTO musicas_luizornaghi(titulo, artista, genero, ano, duracao) VALUES (?, ?, ?, ?, ?)"
+    const comando = "INSERT INTO musicas_luizornaghi (titulo, artista, genero, ano, duracao) VALUES (?, ?, ?, ?, ?)"
 
-    sql.query(comandoInsert, [titulo, artista, genero, ano, duracao], (error) => {
+    sql.query(comando, [titulo, artista, genero, ano, duracao], (error) => {
         if (error) {
-            console.log(error)
-            return
+            console.error(error)
+            return response.status(500).json({ mensagem: "Erro ao cadastrar música." })
         }
 
         response.status(201).json({ mensagem: "Música cadastrada com sucesso!" })
@@ -46,12 +45,10 @@ app.post("/cadastrar", (request, response) => {
 app.delete("/apagar/:id", (request, response) => {
     const { id } = request.params
 
-    const comandoDelete = "DELETE FROM musicas_luizornaghi WHERE id = ?"
-
-    sql.query(comandoDelete, [id], (error) => {
+    sql.query("DELETE FROM musicas_luizornaghi WHERE id = ?", [id], (error) => {
         if (error) {
-            console.log(error)
-            return
+            console.error(error)
+            return response.status(500).json({ mensagem: "Erro ao apagar música." })
         }
 
         response.json({ mensagem: "Música apagada com sucesso!" })
@@ -61,12 +58,14 @@ app.delete("/apagar/:id", (request, response) => {
 app.get("/musica/:id", (request, response) => {
     const { id } = request.params
 
-    const comandoSelect = "SELECT * FROM musicas_luizornaghi WHERE id = ?"
-
-    sql.query(comandoSelect, [id], (error, data) => {
+    sql.query("SELECT * FROM musicas_luizornaghi WHERE id = ?", [id], (error, data) => {
         if (error) {
-            console.log(error)
-            return
+            console.error(error)
+            return response.status(500).json({ mensagem: "Erro ao buscar música." })
+        }
+
+        if (data.length === 0) {
+            return response.status(404).json({ mensagem: "Música não encontrada." })
         }
 
         response.json(data[0])
@@ -77,20 +76,16 @@ app.put("/editar/:id", (request, response) => {
     const { id } = request.params
     const { titulo, artista, genero, ano, duracao } = request.body
 
-    const comandoUpdate = "UPDATE musicas_luizornaghi SET titulo = ?, artista = ?, genero = ?, ano = ?, duracao = ? WHERE id = ?"
+    const comando = "UPDATE musicas_luizornaghi SET titulo = ?, artista = ?, genero = ?, ano = ?, duracao = ? WHERE id = ?"
 
-    sql.query(comandoUpdate, [titulo, artista, genero, ano, duracao, id], (error) => {
+    sql.query(comando, [titulo, artista, genero, ano, duracao, id], (error) => {
         if (error) {
-            console.log(error)
-            return
+            console.error(error)
+            return response.status(500).json({ mensagem: "Erro ao editar música." })
         }
 
         response.json({ mensagem: "Música alterada com sucesso!" })
     })
-})
-
-app.listen(3000, () => {
-    console.log("Servidor online")
 })
 
 export default app
